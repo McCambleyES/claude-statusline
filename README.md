@@ -6,7 +6,7 @@ A two-line status line for [Claude Code](https://code.claude.com/docs/en/statusl
 
 **Line 1:** the session name, model, effort level, and how much of the context window is used, as a percentage and in tokens.
 
-**Line 2:** bars for your 5-hour and 7-day usage limits, then the current git branch.
+**Line 2:** bars for your 5-hour and 7-day usage limits, then the current directory and git branch, such as `my-app · feature/checkout-redesign`.
 
 The bars and their colour change with use: green below 50%, yellow below 80%, red from 80%. Anything Claude Code doesn't send is left out, so a fresh session shows less until the first reply.
 
@@ -29,6 +29,16 @@ Then add this to `~/.claude/settings.json`:
 ```
 
 The status line appears the next time Claude Code redraws it.
+
+### Shorter directory names
+
+By default the directory is shown with `~` for your home folder, such as `~/code/my-app`. If you keep your projects in one folder, set `STATUSLINE_ROOT` to it in the same file, and directories inside it are shown relative to it: `~/code/my-app/src` becomes `my-app/src`.
+
+```json
+"env": {
+  "STATUSLINE_ROOT": "~/code"
+}
+```
 
 ## Notes
 

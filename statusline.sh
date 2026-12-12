@@ -1,7 +1,10 @@
 #!/bin/bash
 # Two-line "vital signs" status line for Claude Code.
 # Line 1: chat name, model, effort, context %, (tokens in context)
-# Line 2: 5-hour and 7-day usage bars, git branch
+# Line 2: 5-hour and 7-day usage bars, directory · git branch
+# Directory is shown relative to STATUSLINE_ROOT when it is set (for example ~/dev),
+# otherwise as a path with ~ for your home folder.
+ROOT="${STATUSLINE_ROOT/#\~/$HOME}"
 input=$(cat)
 # Keep the last input so field names can be checked.
 printf '%s' "$input" > "$HOME/.claude/statusline-last.json"
@@ -52,7 +55,14 @@ line1=()
 line2=()
 [ -n "$five" ] && line2+=("${DIM}5h${R} $(bar "$five")  ")
 [ -n "$seven" ] && line2+=("${DIM}7d${R} $(bar "$seven")")
-[ -n "$branch" ] && line2+=("  ${DIM}${branch}${R}")
+ROOT="${ROOT%/}"
+loc="$dir"
+if [ -n "$ROOT" ] && [ "$dir" = "$ROOT" ]; then loc="${ROOT##*/}"
+elif [ -n "$ROOT" ] && [ "${dir#"$ROOT"/}" != "$dir" ]; then loc="${dir#"$ROOT"/}"
+elif [ "$dir" = "$HOME" ] || [ "${dir#"$HOME"/}" != "$dir" ]; then loc="~${dir#"$HOME"}"
+fi
+[ -n "$branch" ] && loc="${loc:+$loc · }$branch"
+[ -n "$loc" ] && line2+=("  ${DIM}${loc}${R}")
 
 printf '%s\n' "${line1[*]:-no data yet}"
 [ ${#line2[@]} -gt 0 ] && printf '%s\n' "${line2[*]}"
